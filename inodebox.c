@@ -879,6 +879,19 @@ static void cmd_init(const List *all_args)
     say(_("Box created: %s (%s)"), IMAGE, human(size));
 }
 
+/*
+ * Last part of add: the box is mounted over the original. Changes made to the original since the
+ * copy are always taken over, because after an interruption it may have been in use for days.
+ */
+static void finish_add(char *directory, char *marker)
+{
+    char *under = open_underlying(directory);
+    run(RSYNC, "--update", "--", fmt("%s/", under), fmt("%s/", directory));
+    empty_dir(under);
+    close_underlying();
+    remove_file(marker);
+}
+
 static void cmd_add(char *directory)
 {
     char *name = slug(directory);
@@ -887,16 +900,16 @@ static void cmd_add(char *directory)
 
     List boxed = boxed_dirs();
     if (list_has(&boxed, directory)) {
-        if (!is_mounted(directory))
+        bool unfinished = exists(marker);
+        /* Interrupted before the mount: the copy is complete, so it is safe to go on from there */
+        if (!is_mounted(directory) && (!unfinished || run_code("mount", "--", directory) != 0))
             die(_("%s is configured but not mounted. Please run: mount %s"), directory, directory);
-        if (!exists(marker)) {
+        if (!unfinished) {
             say(_("%s is already in the box."), directory);
             return;
         }
         say(_("%s: cleaning up after an interrupted run ..."), directory);
-        empty_dir(open_underlying(directory));
-        close_underlying();
-        remove_file(marker);
+        finish_add(directory, marker);
         return;
     }
 
@@ -922,21 +935,18 @@ static void cmd_add(char *directory)
         die(_("%s could not be mounted. The original is unchanged."), directory);
     }
 
-    /* The directory was covered without a gap. Now copy the latest changes and empty the original. */
-    char *under = open_underlying(directory);
-    run(RSYNC, "--update", "--", fmt("%s/", under), fmt("%s/", directory));
-    empty_dir(under);
-    close_underlying();
-    remove_file(marker);
+    finish_add(directory, marker);
     say(_("%s: done, %ju inodes freed on the host."), directory, (uintmax_t)(count - 1));
 }
 
 /* Last part of remove: the directory is complete on the host and no longer in fstab. */
 static void finish_remove(char *directory, char *data, char *marker)
 {
-    run(RSYNC, "--update", "--", fmt("%s/", data), fmt("%s/", directory));
-    run("sync", "-f", directory);
-    run("rm", "-rf", "--one-file-system", "--", data);
+    if (is_dir(data)) { /* false if only the marker is left */
+        run(RSYNC, "--update", "--", fmt("%s/", data), fmt("%s/", directory));
+        run("sync", "-f", directory);
+        run("rm", "-rf", "--one-file-system", "--", data);
+    }
     remove_file(marker);
     say(_("%s: back on the host."), directory);
 }
@@ -949,7 +959,7 @@ static void cmd_remove(char *directory)
 
     List boxed = boxed_dirs();
     if (!list_has(&boxed, directory)) {
-        if (!exists(marker) || !is_dir(data) || is_mounted(directory))
+        if (!exists(marker) || is_mounted(directory))
             die(_("%s is not in the box."), directory);
         say(_("%s: cleaning up after an interrupted run ..."), directory);
         finish_remove(directory, data, marker);

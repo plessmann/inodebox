@@ -91,7 +91,18 @@ done 2>/dev/null
 umount "$A"; sed -i "\\#$A #d" /etc/fstab; touch "$BOX/mnt/state/remove-$name"
 ok    "interrupted remove is finished"     "$BIN" remove "$A"
 same  "same content"                       "$A" "$SA"
+touch "$BOX/mnt/state/remove-$name"
+ok    "left over marker is cleaned up"     "$BIN" remove "$A"
 fails "remove outside the box is refused"  "$BIN" remove "$A"
+# add was interrupted between the copy and the mount, then the original was changed. A reboot may mount the box.
+for remount in true "mount $A"; do
+    "$BIN" add "$A" >/dev/null; umount "$A"; echo new > "$A/late.php"; touch "$BOX/mnt/state/add-$name"; $remount
+    ok    "interrupted add is finished"        "$BIN" add "$A"
+    mountpoint -q "$A" && [ "$(cat "$A/late.php")" = new ]; check $? "late changes are kept"
+    rm "$A/late.php"
+    ok    "remove after an interrupted add"    "$BIN" remove "$A"
+    [ "$(find "$A" | wc -l)" = 2043 ]; check $? "all files are back"
+done
 ok    "second directory moved back"        "$BIN" remove "$B"
 same  "same content (special characters)" "$B" "$SB"
 [ -z "$(ls -A $BOX/mnt/data $BOX/mnt/state | grep -v ':$')" ]; check $? "box is empty"
