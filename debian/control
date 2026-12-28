@@ -1,0 +1,16 @@
+Source: inodebox
+Section: admin
+Priority: optional
+Maintainer: Lars Plessmann <lars.plessmann@gmx.de>
+Build-Depends: debhelper-compat (= 13), gettext
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: inodebox
+Architecture: linux-any
+Depends: ${shlibs:Depends}, ${misc:Depends}, btrfs-progs, rsync, mount
+Description: move directories with many files into a btrfs image
+ Moves directories such as vendor, node_modules or releases into a single
+ btrfs image file and bind-mounts them back at their original path. Each
+ directory then uses one inode on the host file system, which helps when a
+ file system with a fixed number of inodes, such as ext4, runs out of them.

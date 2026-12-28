@@ -1,0 +1,193 @@
+.\" SPDX-License-Identifier: MIT
+.\" Copyright (c) 2026 Lars Plessmann
+.TH INODEBOX 8 2026-12-28 inodebox "System Administration"
+.SH NAME
+inodebox \- move directories with many files into one image file
+.SH SYNOPSIS
+.B inodebox scan
+.RI [ PATH " [" NAME ...]]
+.br
+.B inodebox suggest
+.IR DIR ...
+.br
+.B inodebox init
+.RI [ SIZE ]
+.RB [ \-\-sparse ]
+.br
+.B inodebox init auto
+.IR DIR ...
+.RB [ \-\-sparse ]
+.br
+.B inodebox add
+.IR DIR ...
+.br
+.B inodebox remove
+.IR DIR ...
+.br
+.B inodebox grow
+.BI + SIZE
+.br
+.B inodebox status
+.br
+.B inodebox
+.RB { \-h | \-\-help | \-v | \-\-version }
+.SH DESCRIPTION
+.B inodebox
+helps when a file system with a fixed number of inodes, such as ext4, runs out of them.
+It moves directories with very many files, such as
+.IR vendor ,
+.I node_modules
+or
+.IR releases ,
+into a single image file with a btrfs file system, called the box.
+Each directory is bind-mounted back at its original path, so programs do not notice the change.
+On the host, each directory then uses only one inode.
+.PP
+All directories share one box.
+Every command except
+.B scan
+and
+.B status
+needs root.
+.PP
+A
+.I SIZE
+is a number followed by
+.BR M ,
+.B G
+or
+.BR T ,
+for example
+.B 512M
+or
+.BR 20G .
+.SH COMMANDS
+.TP
+.BR scan " [\fIPATH\fR [\fINAME\fR...]]"
+Find directories that use many inodes below
+.I PATH
+(default:
+.IR / ).
+Without
+.IR NAME ,
+it searches for directories called
+.IR vendor ,
+.IR node_modules ,
+.I releases
+and
+.IR builds .
+Other file systems below
+.I PATH
+are skipped.
+.TP
+.BR suggest " \fIDIR\fR..."
+Measure directories and suggest a size for the box: three times the space they need, rounded up to a power of two, at least 2G.
+If there is already a box, check whether the directories fit into it.
+.TP
+.BR init " [\fISIZE\fR] [\fB\-\-sparse\fR]"
+Create the box.
+The default size is 2G, the minimum is 256M.
+.TP
+.BR "init auto" " \fIDIR\fR... [\fB\-\-sparse\fR]"
+Measure the directories and create the box in the suggested size.
+This does not move the directories yet.
+.TP
+.BR add " \fIDIR\fR..."
+Move directories into the box.
+The files are copied and compared by checksum, and the copy is mounted before the original is deleted.
+Stop builds and deployments while this runs.
+.TP
+.BR remove " \fIDIR\fR..."
+Move directories back to the host.
+.TP
+.BI "grow +" SIZE
+Enlarge the box by
+.I SIZE
+while it is mounted.
+The box cannot be made smaller.
+.TP
+.B status
+Show how full the box is, the inodes of the host file system, the number of inodes saved, and the directories in the box with their number of inodes.
+Without root, directories that the user may not read are missing from the numbers, and hidden files on the host are not checked.
+.SH OPTIONS
+.TP
+.B \-\-sparse
+With
+.BR init ,
+do not reserve the space for the box in advance.
+If the host file system runs full, writes to the box fail.
+This option is required on ext2 and ext3, which cannot reserve space in advance.
+.TP
+.BR \-h ", " \-\-help
+Show a short help.
+.TP
+.BR \-v ", " \-\-version
+Show the version.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+An error occurred.
+If
+.B add
+or
+.B remove
+was interrupted, run the same command again to continue.
+.SH ENVIRONMENT
+.TP
+.BR LC_ALL ", " LC_MESSAGES ", " LANG
+Select the language of the messages.
+.TP
+.B NO_COLOR
+If set, the headings of the help are not printed in bold.
+.SH FILES
+.TP
+.I /var/lib/inodebox/box.img
+The image file.
+.TP
+.I /var/lib/inodebox/mnt
+The mount point of the box.
+.TP
+.I /etc/fstab
+Contains one line for the box and one for each directory, marked with the option
+.BR x\-inodebox .
+They restore the mounts after a reboot.
+Do not edit these lines by hand.
+.TP
+.I /etc/fstab.inodebox\-bak
+The previous version of
+.IR /etc/fstab ,
+saved before each change.
+.SH NOTES
+Directories in the box are mount points.
+.B rm \-rf vendor
+empties the directory, but ends with the message \(lqDevice or resource busy\(rq.
+.PP
+Moving a file between the box and the host copies it, and hard links between the two are not possible.
+.PP
+Backups that are limited to one file system, such as
+.BR "rsync \-x" ,
+skip the directories in the box.
+.PP
+The box is not meant for databases.
+.SH EXAMPLES
+Find the directories with the most files, create a box and move two directories:
+.PP
+.nf
+.RS
+inodebox scan /var/www
+inodebox init
+inodebox add /var/www/shop/vendor /var/www/shop/releases
+inodebox status
+.RE
+.fi
+.SH AUTHOR
+Lars Plessmann <lars.plessmann@gmx.de>
+.SH SEE ALSO
+.BR df (1),
+.BR rsync (1),
+.BR btrfs (5),
+.BR fstab (5),
+.BR mount (8)

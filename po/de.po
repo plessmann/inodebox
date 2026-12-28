@@ -1,0 +1,379 @@
+# German translation of inodebox
+# Copyright (c) 2026 Lars Plessmann
+msgid ""
+msgstr ""
+"Project-Id-Version: inodebox\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "scan [PATH] [NAME...]"
+msgstr "scan [PFAD] [NAME...]"
+
+msgid "find directories that use many inodes"
+msgstr "Ordner finden, die viele Inodes belegen"
+
+msgid "suggest DIR..."
+msgstr "suggest ORDNER..."
+
+msgid "measure directories and suggest a box size"
+msgstr "Ordner messen und Boxgröße vorschlagen"
+
+msgid "init [SIZE] [--sparse]"
+msgstr "init [GRÖSSE] [--sparse]"
+
+msgid "create the box (default size: 2G)"
+msgstr "Box anlegen (Standardgröße: 2G)"
+
+msgid "init auto DIR..."
+msgstr "init auto ORDNER..."
+
+msgid "create the box in the suggested size"
+msgstr "Box in der vorgeschlagenen Größe anlegen"
+
+msgid "add DIR..."
+msgstr "add ORDNER..."
+
+msgid "move directories into the box, paths stay the same"
+msgstr "Ordner in die Box verschieben, Pfade bleiben gleich"
+
+msgid "remove DIR..."
+msgstr "remove ORDNER..."
+
+msgid "move directories back to the host"
+msgstr "Ordner wieder auf den Host zurückholen"
+
+msgid "grow +SIZE"
+msgstr "grow +GRÖSSE"
+
+msgid "enlarge the box while it is mounted"
+msgstr "Box im laufenden Betrieb vergrößern"
+
+msgid "status"
+msgstr "status"
+
+msgid "show the box, its directories and the inodes saved"
+msgstr "Box, ausgelagerte Ordner und gesparte Inodes anzeigen"
+
+msgid "do not reserve the space in advance (init only);\nwrites to the box fail if the host runs full"
+msgstr "Platz nicht vorab reservieren (nur bei init);\nist der Host voll, schlägt Schreiben in die Box fehl"
+
+msgid "show this help"
+msgstr "diese Hilfe anzeigen"
+
+msgid "show the version"
+msgstr "Version anzeigen"
+
+msgid "search below one path only"
+msgstr "nur unterhalb eines Pfads suchen"
+
+msgid "search for other directory names"
+msgstr "nach anderen Ordnernamen suchen"
+
+msgid "create a box with 2G"
+msgstr "Box mit 2G anlegen"
+
+msgid "move several directories at once"
+msgstr "mehrere Ordner auf einmal verschieben"
+
+msgid "add 2G to the box"
+msgstr "Box um 2G vergrößern"
+
+msgid "Error: "
+msgstr "Fehler: "
+
+msgid "Out of memory."
+msgstr "Kein Speicher mehr frei."
+
+#, c-format
+msgid "Cannot start %s: %s"
+msgstr "Kann %s nicht starten: %s"
+
+#, c-format
+msgid "Waiting for %s failed: %s"
+msgstr "Warten auf %s fehlgeschlagen: %s"
+
+msgid "Interrupted. Run the same command again to continue."
+msgstr "Abgebrochen. Derselbe Befehl setzt den Lauf fort."
+
+#, c-format
+msgid "\"%s\" failed (code %d)."
+msgstr "\"%s\" ist fehlgeschlagen (Code %d)."
+
+#, c-format
+msgid "Invalid size \"%s\". Examples: 500M, 20G, 1T"
+msgstr "Ungültige Größe \"%s\". Beispiele: 500M, 20G, 1T"
+
+#, c-format
+msgid "%ju of %ju used, %ju free"
+msgstr "%ju von %ju belegt, %ju frei"
+
+#, c-format
+msgid "Directory not found: %s"
+msgstr "Ordner nicht gefunden: %s"
+
+#, c-format
+msgid "Cannot create %s: %s. Are at least 10 inodes still free?"
+msgstr "Kann %s nicht anlegen: %s. Sind noch mindestens 10 Inodes frei?"
+
+#, c-format
+msgid "Cannot create %s: %s"
+msgstr "Kann %s nicht anlegen: %s"
+
+#, c-format
+msgid "Cannot delete %s: %s"
+msgstr "Kann %s nicht löschen: %s"
+
+#, c-format
+msgid "Cannot read %s."
+msgstr "%s ist nicht lesbar."
+
+#, c-format
+msgid "Cannot write %s: %s (check free inodes and space on /)."
+msgstr "%s konnte nicht geschrieben werden: %s (freie Inodes und Platz auf / prüfen)."
+
+msgid "Note: \"systemctl daemon-reload\" failed.\n"
+msgstr "Hinweis: \"systemctl daemon-reload\" ist fehlgeschlagen.\n"
+
+#, c-format
+msgid "The box is not mounted. Please run: mount %s"
+msgstr "Die Box ist nicht eingehängt. Bitte ausführen: mount %s"
+
+msgid "There is no box yet. Find a suitable size with: inodebox suggest DIR"
+msgstr "Es gibt noch keine Box. Größe ermitteln mit: inodebox suggest ORDNER"
+
+#, c-format
+msgid "%s keeps changing. Please stop deployments or builds and try again."
+msgstr "In %s wird laufend geschrieben. Bitte Deploys/Builds stoppen und erneut versuchen."
+
+#, c-format
+msgid "Cannot access the host directory below %s."
+msgstr "Der Host-Ordner unter %s ist nicht erreichbar."
+
+#, c-format
+msgid "%s is a system directory and cannot be moved."
+msgstr "%s ist ein Systemordner und wird nicht ausgelagert."
+
+#, c-format
+msgid "%s is too general. Please give a specific project directory."
+msgstr "%s ist zu allgemein. Bitte einen konkreten Projektordner angeben."
+
+#, c-format
+msgid "%s is or contains a mount point (%s)."
+msgstr "%s ist oder enthält bereits einen Mountpunkt (%s)."
+
+#, c-format
+msgid "%s is already in the box."
+msgstr "%s liegt schon in der Box."
+
+#, c-format
+msgid "%s is already in the box and is not counted."
+msgstr "%s liegt schon in der Box und zählt nicht mit."
+
+#, c-format
+msgid "%10ju inodes  %8s  %s"
+msgstr "%10ju Inodes  %8s  %s"
+
+#, c-format
+msgid "At least %s would be needed, but the host has only %s free."
+msgstr "Nötig wären mindestens %s, auf dem Host sind aber nur %s frei."
+
+#, c-format
+msgid "%s would be recommended, but the host does not have enough space. The suggestion therefore has less headroom."
+msgstr "Empfohlen wären %s, dafür reicht der Platz auf dem Host nicht. Der Vorschlag hat deshalb weniger Reserve."
+
+#, c-format
+msgid "Inodes on the file system of %s: %s"
+msgstr "Inodes auf dem Dateisystem von %s: %s"
+
+msgid "Interrupted."
+msgstr "Abgebrochen."
+
+#, c-format
+msgid "%10ju  total of %zu directories"
+msgstr "%10ju  Summe aus %zu Ordnern"
+
+#, c-format
+msgid "Suggestion: %s (current need up to %s, times 3, rounded up to a power of two, at least 2G)"
+msgstr "Vorschlag: %s (heutiger Bedarf bis zu %s, mal 3, aufgerundet auf eine Zweierpotenz, mindestens 2G)"
+
+#, c-format
+msgid "Create it with: inodebox init %s"
+msgstr "Anlegen mit: inodebox init %s"
+
+#, c-format
+msgid "Fits into the existing box: up to %s needed, %s free."
+msgstr "Passt in die vorhandene Box: Bedarf bis zu %s, frei sind %s."
+
+#, c-format
+msgid "The box is too small for this: up to %s needed, %s free."
+msgstr "Die Box ist dafür zu knapp: Bedarf bis zu %s, frei sind %s."
+
+#, c-format
+msgid "Enlarge it with: inodebox grow +%s"
+msgstr "Vergrößern mit: inodebox grow +%s"
+
+#, c-format
+msgid "+%s would be needed, but the host has only %s free."
+msgstr "Nötig wären +%s, auf dem Host sind aber nur %s frei."
+
+#, c-format
+msgid "%s already exists. To enlarge it: inodebox grow +10G"
+msgstr "%s existiert bereits. Zum Vergrößern: inodebox grow +10G"
+
+msgid "Please give the directories, e.g.: inodebox init auto /var/www/shop/vendor"
+msgstr "Bitte die Ordner angeben, z. B.: inodebox init auto /var/www/shop/vendor"
+
+msgid "Please give only one size, e.g.: inodebox init 20G"
+msgstr "Bitte nur eine Größe angeben, z. B.: inodebox init 20G"
+
+#, c-format
+msgid "The box must be at least %s."
+msgstr "Die Box muss mindestens %s groß sein."
+
+#, c-format
+msgid "Not enough space: only %s free."
+msgstr "Nicht genug Platz: nur %s frei."
+
+#, c-format
+msgid "Box created: %s (%s)"
+msgstr "Box angelegt: %s (%s)"
+
+#, c-format
+msgid "%s is configured but not mounted. Please run: mount %s"
+msgstr "%s ist eingetragen, aber nicht eingehängt. Bitte ausführen: mount %s"
+
+#, c-format
+msgid "%s: cleaning up after an interrupted run ..."
+msgstr "%s: räume nach unterbrochenem Lauf auf ..."
+
+#, c-format
+msgid "%s needs up to %s, but the box has only %s free. See: inodebox suggest %s"
+msgstr "%s braucht bis zu %s, in der Box sind nur %s frei. Siehe: inodebox suggest %s"
+
+#, c-format
+msgid "%s: copying and verifying %ju inodes, %s ..."
+msgstr "%s: kopiere und prüfe %ju Inodes, %s ..."
+
+#, c-format
+msgid "%s could not be mounted. The original is unchanged."
+msgstr "%s konnte nicht eingehängt werden. Das Original ist unverändert."
+
+#, c-format
+msgid "%s: done, %ju inodes freed on the host."
+msgstr "%s: fertig, %ju Inodes auf dem Host frei geworden."
+
+#, c-format
+msgid "%s is not in the box."
+msgstr "%s ist nicht ausgelagert."
+
+#, c-format
+msgid "%s is not mounted. Please run: mount %s"
+msgstr "%s ist nicht eingehängt. Bitte ausführen: mount %s"
+
+#, c-format
+msgid "Please finish the interrupted run first: inodebox add %s"
+msgstr "Bitte zuerst den unterbrochenen Lauf abschließen: inodebox add %s"
+
+#, c-format
+msgid "%s is missing, the box does not match fstab."
+msgstr "%s fehlt, die Box passt nicht zur fstab."
+
+#, c-format
+msgid "%s: moving %ju inodes back ..."
+msgstr "%s: hole %ju Inodes zurück ..."
+
+#, c-format
+msgid "There are hidden files on the host below %s. Please save them first, see README."
+msgstr "Unter %s liegen verdeckte Dateien auf dem Host. Bitte zuerst sichern, siehe README."
+
+#, c-format
+msgid "The host does not have %ju free inodes."
+msgstr "Auf dem Host sind keine %ju Inodes frei."
+
+#, c-format
+msgid "%s is still in use. Show processes with: fuser -vm %s. Then run remove again, the directory keeps working until then."
+msgstr "%s wird noch benutzt. Prozesse anzeigen: fuser -vm %s. Danach remove erneut starten, der Ordner funktioniert bis dahin weiter."
+
+#, c-format
+msgid "%s: back on the host."
+msgstr "%s: liegt wieder auf dem Host."
+
+msgid "Please give the size to add, e.g.: inodebox grow +10G"
+msgstr "Bitte den Zuwachs angeben, z. B.: inodebox grow +10G"
+
+#, c-format
+msgid "New box size: %s"
+msgstr "Neue Größe der Box: %s"
+
+#, c-format
+msgid "  MISSING     %s (not mounted, please run: mount %s)"
+msgstr "  FEHLT       %s (nicht eingehängt, bitte ausführen: mount %s)"
+
+msgid "  (warning: hidden files on the host)"
+msgstr "  (Achtung: verdeckte Dateien auf dem Host)"
+
+msgid "  (incomplete: some directories are not readable)"
+msgstr "  (unvollständig: einige Ordner sind nicht lesbar)"
+
+#, c-format
+msgid "Box:         %s used of %s, %s free"
+msgstr "Box:         %s belegt von %s, %s frei"
+
+msgid "Box:         usage is only visible with sudo"
+msgstr "Box:         Belegung nur mit sudo sichtbar"
+
+#, c-format
+msgid "Host inodes: %s"
+msgstr "Host-Inodes: %s"
+
+#, c-format
+msgid "Saved:       %ju inodes"
+msgstr "Gespart:     %ju Inodes"
+
+#, c-format
+msgid "Saved:       at least %ju inodes"
+msgstr "Gespart:     mindestens %ju Inodes"
+
+msgid "Hidden files on the host are only checked with sudo."
+msgstr "Verdeckte Dateien auf dem Host werden nur mit sudo geprüft."
+
+msgid "move directories with many files into one image file"
+msgstr "dateireiche Ordner in eine Image-Datei auslagern"
+
+msgid "Usage:"
+msgstr "Aufruf:"
+
+msgid "COMMAND [ARGUMENTS]"
+msgstr "BEFEHL [ARGUMENTE]"
+
+msgid "Commands:"
+msgstr "Befehle:"
+
+msgid "Options:"
+msgstr "Optionen:"
+
+msgid "Examples:"
+msgstr "Beispiele:"
+
+msgid "Sizes: M, G or T, for example 512M or 20G. All commands except scan and status need root."
+msgstr "Größen: M, G oder T, z. B. 512M oder 20G. Alle Befehle außer scan und status brauchen root."
+
+#, c-format
+msgid "%s is missing. Please run: apt install %s"
+msgstr "%s fehlt. Bitte ausführen: apt install %s"
+
+#, c-format
+msgid "Unknown command: %s. Show the help with: inodebox --help"
+msgstr "Unbekannter Befehl: %s. Hilfe anzeigen mit: inodebox --help"
+
+msgid "Please run as root (sudo)."
+msgstr "Bitte als root ausführen (sudo)."
+
+msgid "inodebox is already running."
+msgstr "inodebox läuft bereits."
+
+#, c-format
+msgid "Please give at least one directory: inodebox %s DIR"
+msgstr "Bitte mindestens einen Ordner angeben: inodebox %s ORDNER"

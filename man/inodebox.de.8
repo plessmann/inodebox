@@ -1,0 +1,195 @@
+.\" SPDX-License-Identifier: MIT
+.\" Copyright (c) 2026 Lars Plessmann
+.TH INODEBOX 8 2026-12-28 inodebox "Systemverwaltung"
+.SH NAME
+inodebox \- dateireiche Ordner in eine Image-Datei auslagern
+.SH ÜBERSICHT
+.B inodebox scan
+.RI [ PFAD " [" NAME ...]]
+.br
+.B inodebox suggest
+.IR ORDNER ...
+.br
+.B inodebox init
+.RI [ GRÖSSE ]
+.RB [ \-\-sparse ]
+.br
+.B inodebox init auto
+.IR ORDNER ...
+.RB [ \-\-sparse ]
+.br
+.B inodebox add
+.IR ORDNER ...
+.br
+.B inodebox remove
+.IR ORDNER ...
+.br
+.B inodebox grow
+.BI + GRÖSSE
+.br
+.B inodebox status
+.br
+.B inodebox
+.RB { \-h | \-\-help | \-v | \-\-version }
+.SH BESCHREIBUNG
+.B inodebox
+hilft, wenn einem Dateisystem mit fester Inode-Zahl, etwa ext4, die Inodes ausgehen.
+Es verschiebt Ordner mit sehr vielen Dateien, etwa
+.IR vendor ,
+.I node_modules
+oder
+.IR releases ,
+in eine einzige Image-Datei mit einem btrfs-Dateisystem, die Box.
+Jeder Ordner wird per Bind-Mount wieder an seinem ursprünglichen Pfad eingehängt, Programme merken davon nichts.
+Auf dem Host belegt jeder Ordner danach nur noch einen Inode.
+.PP
+Alle Ordner teilen sich eine Box.
+Alle Befehle außer
+.B scan
+und
+.B status
+brauchen root.
+.PP
+Eine
+.I GRÖSSE
+ist eine Zahl mit
+.BR M ,
+.B G
+oder
+.BR T ,
+zum Beispiel
+.B 512M
+oder
+.BR 20G .
+.SH BEFEHLE
+.TP
+.BR scan " [\fIPFAD\fR [\fINAME\fR...]]"
+Ordner unterhalb von
+.I PFAD
+(Standard:
+.IR / )
+finden, die viele Inodes belegen.
+Ohne
+.I NAME
+wird nach Ordnern namens
+.IR vendor ,
+.IR node_modules ,
+.I releases
+und
+.I builds
+gesucht.
+Andere Dateisysteme unterhalb von
+.I PFAD
+werden übersprungen.
+.TP
+.BR suggest " \fIORDNER\fR..."
+Ordner messen und eine Größe für die Box vorschlagen: das Dreifache des Bedarfs, aufgerundet auf eine Zweierpotenz, mindestens 2G.
+Gibt es schon eine Box, wird geprüft, ob die Ordner noch hineinpassen.
+.TP
+.BR init " [\fIGRÖSSE\fR] [\fB\-\-sparse\fR]"
+Die Box anlegen.
+Die Standardgröße ist 2G, das Minimum 256M.
+.TP
+.BR "init auto" " \fIORDNER\fR... [\fB\-\-sparse\fR]"
+Die Ordner messen und die Box in der vorgeschlagenen Größe anlegen.
+Verschoben werden die Ordner dabei noch nicht.
+.TP
+.BR add " \fIORDNER\fR..."
+Ordner in die Box verschieben.
+Die Dateien werden kopiert und per Prüfsumme verglichen, und die Kopie wird eingehängt, bevor das Original gelöscht wird.
+Builds und Deploys solange anhalten.
+.TP
+.BR remove " \fIORDNER\fR..."
+Ordner wieder auf den Host zurückholen.
+.TP
+.BI "grow +" GRÖSSE
+Die Box im laufenden Betrieb um
+.I GRÖSSE
+vergrößern.
+Verkleinern lässt sie sich nicht.
+.TP
+.B status
+Belegung der Box, Inodes des Host-Dateisystems, Zahl der gesparten Inodes und die ausgelagerten Ordner mit ihrer Inode-Zahl anzeigen.
+Ohne root fehlen in den Zahlen Ordner, die der Benutzer nicht lesen darf, und verdeckte Dateien auf dem Host werden nicht geprüft.
+.SH OPTIONEN
+.TP
+.B \-\-sparse
+Bei
+.B init
+den Platz für die Box nicht vorab reservieren.
+Läuft das Host-Dateisystem voll, schlägt das Schreiben in die Box fehl.
+Auf ext2 und ext3 ist diese Option nötig, weil sich dort kein Platz vorab reservieren lässt.
+.TP
+.BR \-h ", " \-\-help
+Eine kurze Hilfe anzeigen.
+.TP
+.BR \-v ", " \-\-version
+Die Version anzeigen.
+.SH EXIT-STATUS
+.TP
+.B 0
+Erfolg.
+.TP
+.B 1
+Ein Fehler ist aufgetreten.
+Wurde
+.B add
+oder
+.B remove
+unterbrochen, setzt derselbe Befehl den Lauf fort.
+.SH UMGEBUNGSVARIABLEN
+.TP
+.BR LC_ALL ", " LC_MESSAGES ", " LANG
+Bestimmen die Sprache der Meldungen.
+.TP
+.B NO_COLOR
+Ist die Variable gesetzt, erscheinen die Überschriften der Hilfe nicht fett.
+.SH DATEIEN
+.TP
+.I /var/lib/inodebox/box.img
+Die Image-Datei.
+.TP
+.I /var/lib/inodebox/mnt
+Der Mountpunkt der Box.
+.TP
+.I /etc/fstab
+Enthält je eine Zeile für die Box und für jeden Ordner, markiert mit der Option
+.BR x\-inodebox .
+Darüber werden die Mounts nach einem Neustart wiederhergestellt.
+Diese Zeilen nicht von Hand ändern.
+.TP
+.I /etc/fstab.inodebox\-bak
+Die vorige Fassung von
+.IR /etc/fstab ,
+gesichert vor jeder Änderung.
+.SH ANMERKUNGEN
+Ausgelagerte Ordner sind Mountpunkte.
+.B rm \-rf vendor
+leert den Ordner, endet aber mit der Meldung \(BqDevice or resource busy\(lq.
+.PP
+Verschieben zwischen Box und Host kopiert die Dateien, und Hardlinks zwischen beiden sind nicht möglich.
+.PP
+Backups, die auf ein Dateisystem beschränkt sind, etwa
+.BR "rsync \-x" ,
+überspringen die ausgelagerten Ordner.
+.PP
+Für Datenbanken ist die Box nicht gedacht.
+.SH BEISPIELE
+Die dateireichsten Ordner finden, eine Box anlegen und zwei Ordner verschieben:
+.PP
+.nf
+.RS
+inodebox scan /var/www
+inodebox init
+inodebox add /var/www/shop/vendor /var/www/shop/releases
+inodebox status
+.RE
+.fi
+.SH AUTOR
+Lars Plessmann <lars.plessmann@gmx.de>
+.SH SIEHE AUCH
+.BR df (1),
+.BR rsync (1),
+.BR btrfs (5),
+.BR fstab (5),
+.BR mount (8)

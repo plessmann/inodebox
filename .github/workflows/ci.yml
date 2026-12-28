@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y btrfs-progs rsync gettext
+      - run: make CFLAGS="-O2 -g -Werror -D_FORTIFY_SOURCE=2"
+      - run: sudo make check
+  debian-package:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y build-essential debhelper gettext
+      - run: dpkg-buildpackage -us -uc -b
+      - run: apt-get install -y ../inodebox_*.deb && inodebox help

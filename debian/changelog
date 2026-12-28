@@ -1,0 +1,17 @@
+inodebox (0.1.0) unstable; urgency=medium
+
+  * First release.
+  * Move directories with many files into one btrfs image file ("add") and
+    back ("remove"). They stay available at the same path and use one inode
+    each on the host.
+  * Find directories that use many inodes ("scan").
+  * Suggest a box size ("suggest", "init auto"); the default size is 2G.
+  * Enlarge the box while it is mounted ("grow").
+  * Show usage and the number of saved inodes ("status").
+  * Verify copies by checksum before deleting the original, and continue
+    after an interruption.
+  * Restore all mounts after a reboot through /etc/fstab.
+  * Messages in English, German, French and Spanish; manual page in English
+    and German.
+
+ -- Lars Plessmann <lars.plessmann@gmx.de>  Mon, 28 Dec 2026 17:00:00 +0000
