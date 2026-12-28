@@ -2,9 +2,9 @@
 
 Lagert Ordner mit sehr vielen Dateien in **eine** Image-Datei mit btrfs aus. Der Pfad bleibt gleich, auf dem Host wird pro Ordner nur noch ein Inode belegt. Das hilft auf ext4 und anderen Dateisystemen mit fester Inode-Zahl.
 
-## Installation (Debian 13)
+## Installation
 
-Das fertige `.deb`-Paket (amd64) aus dem [neuesten Release](https://github.com/plessmann/inodebox/releases/latest) herunterladen und installieren:
+**Debian 13, Ubuntu 24.04 und neuer:** Das fertige `.deb`-Paket (amd64) aus dem [neuesten Release](https://github.com/plessmann/inodebox/releases/latest) herunterladen und installieren:
 
     sudo apt install ./inodebox_*_amd64.deb
 
@@ -14,7 +14,7 @@ Oder das Paket selbst bauen:
     dpkg-buildpackage -us -uc -b
     sudo apt install ../inodebox_*.deb
 
-Oder direkt nach `/usr/local/sbin`:
+**Andere Linux-Distributionen:** aus dem Quellcode bauen, installiert wird nach `/usr/local`. Der Kernel muss btrfs unterstützen, und die Paketnamen können abweichen:
 
     sudo apt install gcc make gettext btrfs-progs rsync
     make

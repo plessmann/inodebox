@@ -31,17 +31,17 @@ Saved:       11181 inodes
 
 ## Install
 
-inodebox is made for Debian 13 (trixie). Download the `.deb` package (amd64) from the [latest release](https://github.com/plessmann/inodebox/releases/latest) and install it:
+**Debian 13, Ubuntu 24.04 and newer:** download the `.deb` package (amd64) from the [latest release](https://github.com/plessmann/inodebox/releases/latest) and install it:
 
     sudo apt install ./inodebox_*_amd64.deb
 
-Or build it from source:
+**Other Linux distributions:** build it from source. The kernel has to support btrfs, and the package names may differ:
 
     sudo apt install gcc make gettext btrfs-progs rsync
     make
     sudo make install
 
-Or build the Debian package yourself:
+To build the `.deb` package yourself:
 
     sudo apt install build-essential debhelper gettext
     dpkg-buildpackage -us -uc -b

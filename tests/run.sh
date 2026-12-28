@@ -75,11 +75,13 @@ kill $sleeper; wait $sleeper 2>/dev/null
 cd "$T/shop"; ok "remove with a relative path" "$BIN" remove vendor; cd /
 same  "same content after remove"    "$A" "$SA"
 
+# Helpers such as rsync may outlive a killed inodebox and hold the lock until they are done
+killed() { timeout -s KILL "$@" >/dev/null 2>&1; flock -w 30 /run/inodebox.lock true; }
 for t in 0.02 0.05 0.08 0.12 0.16 0.2 0.3; do
-    timeout -s KILL $t "$BIN" add "$A" >/dev/null 2>&1; sleep 0.1
+    killed $t "$BIN" add "$A"
     ok   "add after a kill ($t s)" "$BIN" add "$A"
     same "same content" "$A" "$SA"
-    timeout -s KILL $t "$BIN" remove "$A" >/dev/null 2>&1; sleep 0.1
+    killed $t "$BIN" remove "$A"
     grep -qF "$A " /etc/fstab && { mountpoint -q "$A" || mount "$A"; ok "remove after a kill ($t s)" "$BIN" remove "$A"; }
     same "same content" "$A" "$SA"
 done 2>/dev/null

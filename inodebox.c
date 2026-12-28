@@ -360,7 +360,7 @@ static char *parent_dir(const char *path)
     return slash == path ? fmt("/") : fmt("%.*s", (int)(slash - path), path);
 }
 
-static char *base_name(const char *path)
+static const char *base_name(const char *path)
 {
     return strrchr(path, '/') + 1;
 }
@@ -1166,7 +1166,8 @@ int main(int argc, char **argv)
     require_program("mkfs.btrfs", "btrfs-progs");
     require_program("rsync", "rsync");
 
-    int lock = open(LOCK_FILE, O_WRONLY | O_CREAT | O_CLOEXEC, 0600);
+    /* Without O_CLOEXEC: helpers such as rsync keep the lock if this process is killed */
+    int lock = open(LOCK_FILE, O_WRONLY | O_CREAT, 0600);
     if (lock < 0)
         die("%s: %s", LOCK_FILE, strerror(errno));
     if (flock(lock, LOCK_EX | LOCK_NB) != 0)
