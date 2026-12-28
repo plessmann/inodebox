@@ -20,7 +20,7 @@ cleanup() {
 trap cleanup EXIT
 
 failed=0
-check() { if [ "$1" = 0 ]; then echo "ok   $2"; else echo "FAIL $2"; failed=1; fi; }
+check() { if [ "$1" = 0 ]; then echo "ok   $2"; else echo "FAIL $2"; failed=1; [ -z "${GITHUB_ACTIONS:-}" ] || echo "::error::$2"; fi; }
 ok()    { local name=$1; shift; "$@" >"$T/log" 2>&1; local rc=$?; check $rc "$name"; [ $rc = 0 ] || cat "$T/log"; }
 fails() { local name=$1; shift; "$@" >"$T/log" 2>&1; [ $? = 1 ]; check $? "$name"; }
 sums()  { (cd "$1" && find . -printf '%P %m %U %G %l %y %Ts\n' | sort && find . -type f -print0 | sort -z | xargs -0 sha1sum) | sha1sum; }
@@ -59,7 +59,8 @@ LC_ALL=C "$BIN" status | grep -qE "^Saved: +$(( $(inodes "$A") + $(inodes "$B") 
 chmod 755 "$T"; cp "$BIN" "$T/inodebox"; chmod 755 "$T/inodebox"
 user() { LC_ALL=C setpriv --reuid=65534 --regid=65534 --clear-groups "$T/inodebox" "$@"; }
 ok    "status without root"          user status
-[ "$(user status 2>&1 | head -5)" = "$(LC_ALL=C "$BIN" status)" ]; check $? "same numbers without root"
+# The inodes of the host change all the time on a busy system
+[ "$(user status 2>&1 | head -5 | grep -v "^Host inodes")" = "$(LC_ALL=C "$BIN" status | grep -v "^Host inodes")" ]; check $? "same numbers without root"
 fails "add without root is refused"  user add "$A"
 chmod 700 "$A/p5"
 user status 2>&1 | grep -q "^Saved: *at least"; check $? "unreadable directories are reported"
@@ -82,9 +83,15 @@ for t in 0.02 0.05 0.08 0.12 0.16 0.2 0.3; do
     ok   "add after a kill ($t s)" "$BIN" add "$A"
     same "same content" "$A" "$SA"
     killed $t "$BIN" remove "$A"
-    grep -qF "$A " /etc/fstab && { mountpoint -q "$A" || mount "$A"; ok "remove after a kill ($t s)" "$BIN" remove "$A"; }
+    if grep -qF "$A " /etc/fstab && ! mountpoint -q "$A"; then mount "$A"; fi
+    if grep -qF "$A " /etc/fstab || [ -n "$(ls $BOX/mnt/state)" ]; then ok "remove after a kill ($t s)" "$BIN" remove "$A"; fi
     same "same content" "$A" "$SA"
 done 2>/dev/null
+"$BIN" add "$A" >/dev/null; name=$(ls $BOX/mnt/data | grep shop_vendor)
+umount "$A"; sed -i "\\#$A #d" /etc/fstab; touch "$BOX/mnt/state/remove-$name"
+ok    "interrupted remove is finished"     "$BIN" remove "$A"
+same  "same content"                       "$A" "$SA"
+fails "remove outside the box is refused"  "$BIN" remove "$A"
 ok    "second directory moved back"        "$BIN" remove "$B"
 same  "same content (special characters)" "$B" "$SB"
 [ -z "$(ls -A $BOX/mnt/data $BOX/mnt/state | grep -v ':$')" ]; check $? "box is empty"

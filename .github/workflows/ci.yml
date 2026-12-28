@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y btrfs-progs rsync gettext
       - run: make CFLAGS="-O2 -g -Werror -D_FORTIFY_SOURCE=2"
-      - run: sudo make check
+      - run: sudo make check GITHUB_ACTIONS=1
   debian-package:
     runs-on: ubuntu-latest
     container: debian:trixie

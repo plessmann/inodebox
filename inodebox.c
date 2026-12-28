@@ -931,6 +931,16 @@ static void cmd_add(char *directory)
     say(_("%s: done, %ju inodes freed on the host."), directory, (uintmax_t)(count - 1));
 }
 
+/* Last part of remove: the directory is complete on the host and no longer in fstab. */
+static void finish_remove(char *directory, char *data, char *marker)
+{
+    run(RSYNC, "--update", "--", fmt("%s/", data), fmt("%s/", directory));
+    run("sync", "-f", directory);
+    run("rm", "-rf", "--one-file-system", "--", data);
+    remove_file(marker);
+    say(_("%s: back on the host."), directory);
+}
+
 static void cmd_remove(char *directory)
 {
     char *name = slug(directory);
@@ -938,8 +948,13 @@ static void cmd_remove(char *directory)
     char *marker = fmt("%s/remove-%s", STATE_DIR, name);
 
     List boxed = boxed_dirs();
-    if (!list_has(&boxed, directory))
-        die(_("%s is not in the box."), directory);
+    if (!list_has(&boxed, directory)) {
+        if (!exists(marker) || !is_dir(data) || is_mounted(directory))
+            die(_("%s is not in the box."), directory);
+        say(_("%s: cleaning up after an interrupted run ..."), directory);
+        finish_remove(directory, data, marker);
+        return;
+    }
     if (!is_mounted(directory))
         die(_("%s is not mounted. Please run: mount %s"), directory, directory);
     if (exists(fmt("%s/add-%s", STATE_DIR, name)))
@@ -963,11 +978,7 @@ static void cmd_remove(char *directory)
     if (run_code("umount", "--", directory) != 0)
         die(_("%s is still in use. Show processes with: fuser -vm %s. Then run remove again, the directory keeps working until then."), directory, directory);
     fstab_set(directory, NULL);
-    run(RSYNC, "--update", "--", fmt("%s/", data), fmt("%s/", directory));
-    run("sync", "-f", directory);
-    run("rm", "-rf", "--one-file-system", "--", data);
-    remove_file(marker);
-    say(_("%s: back on the host."), directory);
+    finish_remove(directory, data, marker);
 }
 
 static void cmd_grow(const List *args)
